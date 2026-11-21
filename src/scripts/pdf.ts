@@ -10,6 +10,7 @@ export const MAX_RENDER_PIXELS = 25_000_000;
 export function pdfErrorMessage(err: unknown, name = 'This PDF'): string {
   if (err instanceof EncryptedPDFError) return `${name} is password-protected. Remove the password in a PDF viewer first, then try again.`;
   const e = err as { name?: string; message?: string };
+  if (/is encrypted/i.test(e?.message ?? '')) return `${name} is password-protected. Remove the password in a PDF viewer first, then try again.`; // pdf-lib reports some encrypted files as a plain Error
   if (e?.name === 'PasswordException') return `${name} is password-protected. Remove the password in a PDF viewer first, then try again.`;
   if (e?.name === 'InvalidPDFException' || /No PDF header|Invalid PDF|Failed to parse|Expected instance of PDFDict|Invalid object ref/i.test(e?.message ?? '')) return `${name} appears to be damaged or is not a valid PDF.`;
   if (e?.name === 'RangeError' || /memory|allocation/i.test(e?.message ?? '')) return 'Your device ran out of memory. Try a smaller file or fewer files.';

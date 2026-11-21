@@ -1,10 +1,10 @@
 # ToolHaven Studio
 
-One polished web app that brings every tool from the `alltools` site, plus a new video compressor, into a single, app-style workspace. All 23 tools run **entirely in the browser**: files are never uploaded.
+One polished web app that brings every tool from the `alltools` site, plus a new video compressor, into a single, app-style workspace. All 24 tools run **entirely in the browser**: files are never uploaded.
 
 | Category | Tools |
 | --- | --- |
-| PDF | **Read**, **Scan to PDF**, **Page Organizer**, **Extract Text / OCR (new)**, Merge, Sign, Split, Compress, PDF to image, Image to PDF |
+| PDF | **Read**, **Watermark & Page Numbers (new)**, **Scan to PDF**, **Page Organizer**, **Extract Text / OCR (new)**, Merge, Sign, Split, Compress, PDF to image, Image to PDF |
 | Image | **QR Code Generator (new)**, **Passport & ID Photo (new)**, **Compress to Exact Size (new)**, Compress, Resize, Crop, Convert format, Image to Base64 |
 | Video | Compress (quality preset or target size, resize, trim, MP4/WebM) |
 | Calculators | BMI, Percentage, Age, Discount |
@@ -16,6 +16,7 @@ One polished web app that brings every tool from the `alltools` site, plus a new
 - **Scan to PDF**: photograph paper and get a clean, straight PDF. It finds the page edges, corrects the perspective, removes shadows and whitens the paper (or gives crisp black and white), with draggable corner handles, rotate/reorder/delete, page size, margin and quality options, and a ZIP of page images. Pure on-device maths (no OpenCV). On Android, "Take a photo" opens the system camera app, so the app needs no camera permission.
 - **PDF Page Organizer**: thumbnails of every page; rotate, delete (restorable until saved), duplicate and add blank pages; drag to reorder with mouse, finger or keyboard; select all/none, reverse, undo; saves a new PDF and never touches the original.
 - **Open with / Share (Android)**: ToolHaven shows up in other apps' "Open with" and Share menus for PDFs, images and videos (file manager, WhatsApp, Gmail...), and offers the right tools for the file. No copy is made and no permission is needed.
+- **PDF Watermark & Page Numbers**: text watermark in any language (drawn as a picture so Urdu, Arabic or Chinese work), diagonal/straight/upright, centre, repeated or top/bottom, colour, size, opacity and page selection; page numbers in four styles and six positions with a custom start and skip-cover option; preview of the first stamped page. Geometry is done in the page's visible space and mapped back, so rotated pages and offset MediaBoxes come out right (unit tested). A watermark is a marking, not protection, and the tool says so.
 - **QR Code Generator**: link or text (any language), Wi-Fi, contact card, email and phone codes; error correction levels, colours with a scan-safety warning, PNG at whole-pixel scale and SVG. Made with `qrcode-generator` (MIT); tests decode every code back with an independent reader (`jsqr`, dev only). Static codes only: nothing is stored or tracked.
 - **Passport & ID Photo Maker**: crop a selfie to 35 × 45 mm, 2 × 2 in, 50 × 70 mm, 33 × 48 mm, 25 × 35 mm or a custom size at 300 DPI (the resolution is written into the JPG). Drag and zoom under a face guide; optional plain-background clean-up to white, blue or grey (a colour flood-fill from the picture's border, so it suits plain walls, and it warns if it removes almost everything); optional file size limit; print sheets on 4 × 6 in, 5 × 7 in, A4 or Letter as JPG or PDF with cutting lines. It sizes and tidies photos but does not check official photo rules.
 - **Compress to Exact Size**: get photos and PDFs under a limit (20 KB to 2 MB or your own) for forms and job portals. A search finds the best quality that still fits (quality first, then dimensions; PDFs try a lossless clean-up before page images); files already small enough are left alone; if a limit is unreachable it says so and offers the smallest version.

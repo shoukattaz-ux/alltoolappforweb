@@ -77,7 +77,7 @@ const isPdf = (b) => b.subarray(0, 5).toString() === '%PDF-';
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 /* ---------- App shell tests ---------- */
-const ALL_TOOLS = ['extract-text', 'organize-pdf', 'scan-to-pdf', 'pdf-reader', 'merge-pdf', 'sign-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-image', 'image-to-pdf', 'image-compressor', 'compress-to-size', 'passport-photo', 'qr-code-generator', 'image-resizer', 'image-cropper', 'image-converter', 'image-to-base64', 'video-compressor', 'bmi-calculator', 'percentage-calculator', 'age-calculator', 'discount-calculator'];
+const ALL_TOOLS = ['extract-text', 'organize-pdf', 'scan-to-pdf', 'pdf-reader', 'merge-pdf', 'sign-pdf', 'split-pdf', 'compress-pdf', 'pdf-to-image', 'image-to-pdf', 'image-compressor', 'compress-to-size', 'passport-photo', 'qr-code-generator', 'watermark-pdf', 'image-resizer', 'image-cropper', 'image-converter', 'image-to-base64', 'video-compressor', 'bmi-calculator', 'percentage-calculator', 'age-calculator', 'discount-calculator'];
 const axeSrc = readFileSync(resolve(here, '../../node_modules/axe-core/axe.min.js'), 'utf8');
 
 test('app: every route mounts with one h1, no console errors, and all form controls are labelled', async () => {
@@ -98,12 +98,12 @@ test('app: every route mounts with one h1, no console errors, and all form contr
   await page.close();
 });
 
-test('app: dashboard lists all 23 tools; sidebar links every tool and marks the current one', async () => {
+test('app: dashboard lists all 24 tools; sidebar links every tool and marks the current one', async () => {
   const page = await newPage();
   await page.goto(`${base}/#/`);
   await page.locator('.hero h1').waitFor();
-  assert.equal(await page.locator('.block-blurb + .tgrid .tcard').count(), 23); // category sections only (favorites/recents may add more)
-  assert.equal(await page.locator('#nav .tool-link').count(), 23);
+  assert.equal(await page.locator('.block-blurb + .tgrid .tcard').count(), 24); // category sections only (favorites/recents may add more)
+  assert.equal(await page.locator('#nav .tool-link').count(), 24);
   await page.goto(`${base}/#/tool/image-resizer`);
   await page.locator('#view h1').waitFor();
   assert.equal(await page.locator('#nav [aria-current="page"]').innerText().then((s) => s.trim()), 'Image Resizer');
@@ -116,7 +116,7 @@ test('app: command palette opens with Ctrl+K and /, searches, navigates with arr
   await page.goto(`${base}/#/`); await page.locator('.hero h1').waitFor();
   await page.keyboard.press('Control+k');
   await page.locator('.palette-box').waitFor();
-  assert.equal(await page.locator('#pal-list li').count(), 23);
+  assert.equal(await page.locator('#pal-list li').count(), 24);
   await page.keyboard.type('pdf');
   const n = await page.locator('#pal-list li[data-i]').count();
   assert.ok(n >= 6, `pdf matches ${n}`);
@@ -129,7 +129,8 @@ test('app: command palette opens with Ctrl+K and /, searches, navigates with arr
   await page.keyboard.type('percent');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => location.hash === '#/tool/percentage-calculator');
-  await page.keyboard.press('Control+k'); await page.keyboard.type('zzzz');
+  await page.locator('#view h1').waitFor(); await page.waitForTimeout(300); // let the new view finish mounting before opening search
+  await page.keyboard.press('Control+k'); await page.locator('.palette-box').waitFor(); await page.keyboard.type('zzzz');
   await page.getByText(/No tools match/).waitFor();
   await page.close();
 });
@@ -137,8 +138,8 @@ test('app: command palette opens with Ctrl+K and /, searches, navigates with arr
 test('app: directory tabs and live filter work, and the filter is kept in the URL', async () => {
   const page = await newPage();
   await page.goto(`${base}/#/tools`); await page.locator('#dir-q').waitFor();
-  assert.equal(await page.locator('#dir-grid .tcard').count(), 23);
-  await page.goto(`${base}/#/pdf`); assert.equal(await page.locator('#dir-grid .tcard').count(), 10);
+  assert.equal(await page.locator('#dir-grid .tcard').count(), 24);
+  await page.goto(`${base}/#/pdf`); assert.equal(await page.locator('#dir-grid .tcard').count(), 11);
   await page.goto(`${base}/#/image`); assert.equal(await page.locator('#dir-grid .tcard').count(), 8);
   await page.goto(`${base}/#/video`); assert.equal(await page.locator('#dir-grid .tcard').count(), 1);
   await page.goto(`${base}/#/calculator`); assert.equal(await page.locator('#dir-grid .tcard').count(), 4);
@@ -1278,7 +1279,7 @@ test('launcher: a dropped PDF offers the right tools, and the chosen tool opens 
   const res = page.locator('#launcher-result');
   await res.getByText('1 PDF').waitFor();
   const labels = await res.locator('.act strong').allInnerTexts();
-  assert.deepEqual(labels, ['Read it', 'Sign it', 'Reorder or rotate pages', 'Extract the text', 'Make it smaller', 'Fit a size limit', 'Pull out pages', 'Turn pages into images']);
+  assert.deepEqual(labels, ['Read it', 'Sign it', 'Add a watermark or page numbers', 'Reorder or rotate pages', 'Extract the text', 'Make it smaller', 'Fit a size limit', 'Pull out pages', 'Turn pages into images']);
   await res.getByRole('button', { name: /Make it smaller/ }).click();
   await page.waitForFunction(() => location.hash === '#/tool/compress-pdf');
   await page.locator('#tool-root').getByText(/3 pages/).waitFor({ timeout: 15000 });
@@ -1697,7 +1698,7 @@ test('Android share: a PDF that cold-starts the app is offered the right tools, 
   await page.waitForFunction(() => location.hash === '#/' || location.hash === ''); 
   await page.locator('#launcher-result').getByText('1 PDF').waitFor({ timeout: 15000 });
   await page.getByText(/Received 1 file from another app/).waitFor();
-  assert.deepEqual(await page.locator('#launcher-result .act strong').allInnerTexts(), ['Read it', 'Sign it', 'Reorder or rotate pages', 'Extract the text', 'Make it smaller', 'Fit a size limit', 'Pull out pages', 'Turn pages into images']);
+  assert.deepEqual(await page.locator('#launcher-result .act strong').allInnerTexts(), ['Read it', 'Sign it', 'Add a watermark or page numbers', 'Reorder or rotate pages', 'Extract the text', 'Make it smaller', 'Fit a size limit', 'Pull out pages', 'Turn pages into images']);
   await page.locator('#launcher-result').getByRole('button', { name: /Read it/ }).click();
   await page.waitForFunction(() => location.hash === '#/tool/pdf-reader');
   await page.locator('.rd-page canvas').first().waitFor({ timeout: 20000 }); assert.equal(await page.locator('.rd-total').innerText(), 'of 3');
@@ -1927,6 +1928,7 @@ test('Compress to Exact Size: can be cancelled, and is accessible in both themes
   await fileInput(page).setInputFiles([buf('long.pdf', Buffer.from(await doc.save()))]);
   await root(page).locator('.file-item').first().waitFor();
   const scan = async (label) => {
+    await page.waitForTimeout(500); // let the page's fade-in transitions finish, or axe measures colours mid-fade
     await page.evaluate(axeSrc);
     const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
     return res.violations.map((v) => `${label}: ${v.id} ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
@@ -2054,6 +2056,7 @@ test('Passport Photo Maker: accessible in both themes', async () => {
   await root(page).locator('.idp-stage').waitFor();
   await page.getByLabel('Background', { exact: true }).selectOption('white');
   const scan = async (label) => {
+    await page.waitForTimeout(500); // let the page's fade-in transitions finish, or axe measures colours mid-fade
     await page.evaluate(axeSrc);
     const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
     return res.violations.map((v) => `${label}: ${v.id} ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
@@ -2148,6 +2151,7 @@ test('QR Code Generator: accessible in both themes', async () => {
   const page = await openTool('qr-code-generator');
   await page.getByLabel('Link or text').fill('https://example.com');
   const scan = async (label) => {
+    await page.waitForTimeout(500); // let the page's fade-in transitions finish, or axe measures colours mid-fade
     await page.evaluate(axeSrc);
     const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
     return res.violations.map((v) => `${label}: ${v.id} ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
@@ -2157,6 +2161,83 @@ test('QR Code Generator: accessible in both themes', async () => {
   await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await page.waitForTimeout(300);
   for (const t of ['link', 'wifi']) { await page.getByLabel('What is the code for?').selectOption(t); bad = bad.concat(await scan(`dark ${t}`)); }
   assert.deepEqual(bad, []);
+  await page.close();
+});
+
+/* ---------- PDF Watermark & Page Numbers ---------- */
+/** What a page of a saved PDF draws: number of images, and the labels shown with Tj (pdf-lib writes them as hex). */
+async function pageDraws(b, i) {
+  const d = await PDFDocument.load(b); const c = d.getPage(i).node.Contents();
+  const streams = !c ? [] : c instanceof PDFArray ? c.asArray().map((r) => d.context.lookup(r)) : [c];
+  const text = streams.map((st) => Buffer.from(decodePDFRawStream(st).decode()).toString('latin1')).join('\n');
+  return { images: (text.match(/\/\S+ Do/g) || []).length, labels: [...text.matchAll(/<([0-9A-Fa-f]+)>\s*Tj/g)].map((m) => Buffer.from(m[1], 'hex').toString('latin1')).filter((t) => !/^Doc \d$/.test(t)) };
+}
+const wmApply = async (page) => { await btn(page, 'Apply to PDF').click(); await root(page).locator('.wm-result canvas').waitFor({ state: 'visible', timeout: 60000 }); };
+const wmDownload = (page) => download(page, () => btn(page, 'Download PDF').click());
+/** Counts clearly tinted pixels in the preview, i.e. the coloured watermark showing on the white page. */
+const tinted = (page) => page.locator('.wm-result canvas').evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > d[i + 1] + 15 && d[i] > d[i + 2] + 15) n++; return n; });
+
+test('PDF Watermark: stamps the chosen pages, previews the result, keeps the page count, original untouched', async () => {
+  const page = await openTool('watermark-pdf');
+  const src = await makePdf(3, [595, 842], 'Doc');
+  await fileInput(page).setInputFiles([buf('report.pdf', src)]);
+  await root(page).getByText(/3 pages/).waitFor();
+  await wmApply(page);
+  assert.ok(await tinted(page) > 500, 'the red watermark should be visible in the preview');
+  assert.match(await root(page).locator('.wm-result .hint').innerText(), /watermark on 3 pages/);
+  let r = await wmDownload(page);
+  assert.equal(r.name, 'report-watermarked.pdf'); assert.ok(isPdf(r.buf)); assert.equal((await PDFDocument.load(r.buf)).getPageCount(), 3);
+  for (let i = 0; i < 3; i++) assert.equal((await pageDraws(r.buf, i)).images, 1);
+  // only page 2
+  await page.getByLabel('Apply to').selectOption('range'); await page.getByLabel('Pages', { exact: true }).fill('2');
+  await wmApply(page); r = await wmDownload(page);
+  const counts = []; for (let i = 0; i < 3; i++) counts.push((await pageDraws(r.buf, i)).images); assert.deepEqual(counts, [0, 1, 0]);
+  // tiled and non-Latin text
+  await page.getByLabel('Apply to').selectOption('all'); await page.getByLabel('Placement').selectOption('tiled'); await page.getByLabel('Watermark text').fill('سلام دنیا');
+  await wmApply(page); assert.ok(await tinted(page) > 500, 'Urdu text should render');
+  r = await wmDownload(page); assert.ok((await pageDraws(r.buf, 0)).images > 4, 'tiled watermark repeats');
+  // errors
+  await page.getByLabel('Watermark text').fill('   '); await btn(page, 'Apply to PDF').click(); await root(page).getByText(/Type the watermark text/).waitFor();
+  await page.getByLabel('Watermark text').fill('DRAFT'); await page.getByLabel('Apply to').selectOption('range'); await page.getByLabel('Pages', { exact: true }).fill('9');
+  await btn(page, 'Apply to PDF').click(); await root(page).getByText(/out of range/).waitFor();
+  await page.getByRole('checkbox', { name: 'Add a text watermark' }).uncheck(); await btn(page, 'Apply to PDF').click(); await root(page).getByText(/Turn on a watermark, page numbers, or both/).waitFor();
+  await page.close();
+});
+
+test('PDF Watermark: page numbers in the chosen style, start and skip-first', async () => {
+  const page = await openTool('watermark-pdf');
+  await fileInput(page).setInputFiles([buf('report.pdf', await makePdf(3, [200, 200], 'Doc'))]);
+  await root(page).getByText(/3 pages/).waitFor();
+  await page.getByRole('checkbox', { name: 'Add a text watermark' }).uncheck(); await page.getByRole('checkbox', { name: 'Add page numbers' }).check();
+  await wmApply(page);
+  let r = await wmDownload(page); assert.equal(r.name, 'report-numbered.pdf');
+  assert.deepEqual([(await pageDraws(r.buf, 0)).labels, (await pageDraws(r.buf, 1)).labels, (await pageDraws(r.buf, 2)).labels], [['Page 1 of 3'], ['Page 2 of 3'], ['Page 3 of 3']]);
+  await page.getByLabel('Style').selectOption('n'); await page.getByLabel('Start numbering at').fill('10'); await page.getByRole('checkbox', { name: /Leave the first page/ }).check();
+  await wmApply(page); r = await wmDownload(page);
+  assert.deepEqual([(await pageDraws(r.buf, 0)).labels, (await pageDraws(r.buf, 1)).labels, (await pageDraws(r.buf, 2)).labels], [[], ['11'], ['12']]);
+  // both together
+  await page.getByRole('checkbox', { name: 'Add a text watermark' }).check(); await wmApply(page); r = await wmDownload(page);
+  assert.equal(r.name, 'report-stamped.pdf'); assert.equal((await pageDraws(r.buf, 1)).images, 1); assert.deepEqual((await pageDraws(r.buf, 1)).labels, ['11']);
+  await page.getByLabel('Start numbering at').fill('-4'); await btn(page, 'Apply to PDF').click(); await root(page).getByText(/Start numbering at a number from 0 to 9999/).waitFor();
+  await page.close();
+});
+
+test('PDF Watermark: password-protected and damaged files get a plain explanation; accessible in both themes', async () => {
+  const page = await openTool('watermark-pdf');
+  await fileInput(page).setInputFiles([buf('locked.pdf', readFileSync(resolve(here, '../fixtures/encrypted.pdf')))]);
+  await root(page).getByText(/password-protected/).waitFor();
+  assert.equal(await root(page).locator('form, .wm-result').first().isVisible().catch(() => false), false);
+  await fileInput(page).setInputFiles([buf('ok.pdf', await makePdf(2))]); await root(page).getByText(/2 pages/).waitFor();
+  await page.getByRole('checkbox', { name: 'Add page numbers' }).check(); await wmApply(page);
+  const scan = async (label) => {
+    await page.waitForTimeout(500); // let the page's fade-in transitions finish, or axe measures colours mid-fade
+    await page.evaluate(axeSrc);
+    const res = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
+    return res.violations.map((v) => `${label}: ${v.id} ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+  };
+  let bad = await scan('light');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await page.waitForTimeout(300);
+  bad = bad.concat(await scan('dark')); assert.deepEqual(bad, []);
   await page.close();
 });
 

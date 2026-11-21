@@ -7,6 +7,7 @@ export interface Suggestion { slug: string; label: string; hint: string; single:
 const PDF: Suggestion[] = [
   { slug: 'pdf-reader', label: 'Read it', hint: 'Open and search the document', single: true },
   { slug: 'sign-pdf', label: 'Sign it', hint: 'Add a signature, date or stamp', single: true },
+  { slug: 'watermark-pdf', label: 'Add a watermark or page numbers', hint: 'Stamp text, number the pages', single: true },
   { slug: 'organize-pdf', label: 'Reorder or rotate pages', hint: 'Drag, rotate, delete, add blanks', single: true },
   { slug: 'extract-text', label: 'Extract the text', hint: 'OCR: copy text or make it searchable', single: true },
   { slug: 'compress-pdf', label: 'Make it smaller', hint: 'Shrink it for email', single: true },
